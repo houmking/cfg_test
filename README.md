@@ -1,7 +1,7 @@
 # cfg_test
 <p align="center">
    <img alt="Github size" src="https://img.shields.io/github/repo-size/houmking/cfg_test"></a>
-   <img alt="Github license" src="https://img.shields.io/github/license/houmking/cfg_test"></a>
+   <img alt="Github license" src="https://img.shields.io/badge/License-MITNC--1.0-red.svg"></a>
 </p>
 
 *一个简单的上下文无关文法的小例子*
