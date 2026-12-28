@@ -1,3 +1,4 @@
+%option noyywrap noinput nounput
 %{
 #include "bison.tab.h"
 %}
@@ -5,9 +6,8 @@
 %%
 "if"        { return IF; }
 "else"      { return ELSE; }
-[a-zA-Z]+   { yylval = yytext; return SENTENCE; }
+[a-zA-Z]+   { return SENTENCE; }
 \n          { return EOL; }
-[ \t]       { /*ignore*/ }
-.           { printf("other = $s\n", yytext); }
+[ \t\r]+    { /* Ignore whitespace. */ }
+.           { return INVALID; }
 %%
-

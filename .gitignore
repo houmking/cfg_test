@@ -4,3 +4,10 @@
 */bison.tab.*
 */lex.yy.c
 
+
+# Generated lexer test sources and executables
+*/lexer.yy.c
+/if_else/lexer_test
+/sample_calculator/lexer_test
+/if_else/if_else
+/sample_calculator/sample_calculator

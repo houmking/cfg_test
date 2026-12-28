@@ -1,30 +1,57 @@
-%option noyywrap
+%option noyywrap noinput nounput
 %{
-	enum yytokentype{
-	    NUMBER = 258,
-	    ADD = 259,
-	    MUL = 260,
-	    OP = 261,
-	    CP = 262,
-	    EOL = 263,
-	};
-	int yylval;
+#include <errno.h>
+#include <limits.h>
+#include <stdio.h>
+#include <stdlib.h>
+
+enum yytokentype {
+    NUMBER = 258,
+    ADD,
+    MUL,
+    OP,
+    CP,
+    EOL,
+    INVALID
+};
+
+static int yylval;
 %}
 
 %%
-"+"	    { return ADD; }
-"*"	    { return MUL; }
-"("	    { return OP; }
-")"	    { return CP; }
-[0-9]+	    { yylval = atoi(yytext); return NUMBER; }
-\n	    { return EOL;}
-[ \t]	    { /*ignore*/ }
-.	    { printf("other = %s\n", yytext); }
+"+"         { return ADD; }
+"*"         { return MUL; }
+"("         { return OP; }
+")"         { return CP; }
+[0-9]+      {
+                long value;
+
+                errno = 0;
+                value = strtol(yytext, NULL, 10);
+                if (errno == ERANGE || value > INT_MAX)
+                    return INVALID;
+                yylval = (int)value;
+                return NUMBER;
+            }
+\n          { return EOL; }
+[ \t\r]+    { /* Ignore whitespace. */ }
+.           { return INVALID; }
 %%
-void main(){
-	int tok;
-	while(tok = yylex()){
-		if(tok == NUMBER) printf("%d=%d\n",tok,yylval);
-		else printf("%d\n",tok);
-	}
+
+int main(void)
+{
+    int tok;
+    int had_error = 0;
+
+    while ((tok = yylex()) != 0) {
+        if (tok == NUMBER)
+            printf("%d=%d\n", tok, yylval);
+        else if (tok == INVALID) {
+            fprintf(stderr, "invalid token or number out of range: %s\n", yytext);
+            had_error = 1;
+        } else
+            printf("%d\n", tok);
+    }
+
+    return had_error;
 }

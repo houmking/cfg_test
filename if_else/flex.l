@@ -1,29 +1,39 @@
-%option noyywrap
+%option noyywrap noinput nounput
 %{
-    enum yytokentype{
-        SENTENCE = 258,
-        IF = 259,
-        ELSE = 260,
-        EOL = 261,
-    };
-    char *yylval;
+#include <stdio.h>
+
+enum yytokentype {
+    SENTENCE = 258,
+    IF,
+    ELSE,
+    EOL,
+    INVALID
+};
 %}
 
 %%
 "if"        { return IF; }
 "else"      { return ELSE; }
-[a-zA-Z]+   { yylval = yytext; return SENTENCE; }
+[a-zA-Z]+   { return SENTENCE; }
 \n          { return EOL; }
-[ \t]       { /*ignore*/ }
-.           { printf("other = $s\n", yytext); }
+[ \t\r]+    { /* Ignore whitespace. */ }
+.           { return INVALID; }
 %%
-void main(){
-    int tok;
 
-    while ( tok = yylex()){
-        if ( tok == SENTENCE)
-            printf("%d = %s \n",tok,yylval);
-        else
-            printf("%d\n",tok);
+int main(void)
+{
+    int tok;
+    int had_error = 0;
+
+    while ((tok = yylex()) != 0) {
+        if (tok == SENTENCE)
+            printf("%d = %s\n", tok, yytext);
+        else if (tok == INVALID) {
+            fprintf(stderr, "invalid token: %s\n", yytext);
+            had_error = 1;
+        } else
+            printf("%d\n", tok);
     }
+
+    return had_error;
 }
